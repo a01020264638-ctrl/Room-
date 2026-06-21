@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏡 AI 방꾸미기 타이쿤 v5</title>
+    <style>
+        /* 아기자기하고 발랄한 파스텔톤 게임 스타일 UI 디자인 */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+            background-color: #FFF9E6; /* 따뜻하고 귀여운 연노란색 배경 */
+            color: #4A3E3D;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .game-card {
+            max-width: 500px; /* 아이패드/모바일에서 튀어나가지 않도록 최적화 */
+            width: 100%;
+            background: #FFFFFF;
+            padding: 20px;
+            border-radius: 24px;
+            border: 4px solid #FFD166; 
+            box-shadow: 0 10px 0px #F4A261; 
+            box-sizing: border-box;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #E76F51;
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #F4A261;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .game-section {
+            margin-bottom: 15px;
+            padding: 12px;
+            background: #FFFBF0;
+            border: 2px dashed #F4A261;
+            border-radius: 14px;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 15px;
+            color: #E76F51;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid #FFD166;
+            font-size: 14px;
+            font-weight: bold;
+            box-sizing: border-box;
+            background-color: #FFFFFF;
+            color: #4A3E3D;
+            cursor: pointer;
+        }
+
+        /* 손가락으로 왔다갔다 움직이는 귀여운 슬라이더 디자인 */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 10px;
+            border-radius: 5px;
+            background: #E9C46A;
+            outline: none;
+            margin: 10px 0;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #E76F51;
+            cursor: pointer;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .range-container {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 5px;
+        }
+
+        .range-label-box {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: bold;
+            color: #264653;
+        }
+
+        /* 튀어나감 방지: 도면 가시성을 유지하면서 적절한 크기로 고정 */
+        #roomCanvas {
+            background: #FFFFFF;
+            border: 4px solid #264653;
+            border-radius: 16px;
+            display: block;
+            margin: 15px auto;
+            max-width: 100%;
+            box-shadow: 0 5px 0px #2A9D8F;
+        }
+
+        /* 꾹 누르고 싶게 생긴 게임 시작 버튼 */
+        .start-btn {
+            width: 100%;
+            background-color: #2A9D8F;
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 5px 0px #1D6F65;
+            transition: all 0.1s;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .start-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0px #1D6F65;
+        }
+
+        /* 아기자기한 AI 결과창 게임 리포트 */
+        .result-panel {
+            display: none;
+            background-color: #E8F1F5;
+            border: 3px solid #3B82F6;
+            padding: 15px;
+            border-radius: 14px;
+            margin-top: 15px;
+            font-size: 14px;
+            line-height: 1.6;
+            box-shadow: 0 5px 0px #2563EB;
+        }
+
+        .result-panel strong {
+            font-size: 16px;
+            color: #1D4ED8;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid #3B82F6;
+        }
+        .stat-card { text-align: center; width: 48%; }
+        .stat-title { font-size: 12px; color: #6B7280; font-weight: bold; margin-bottom: 2px; }
+        .stat-val { font-size: 18px; font-weight: 900; color: #10B981; }
+    </style>
+</head>
+<body>
+
+<div class="game-card">
+    <h1>🏡 AI 방꾸미기 타이쿤 v5</h1>
+    <div class="subtitle">✨ 인공지능 공간 디자인 시뮬레이션 게임 ✨</div>
+
+    <!-- 1. 문구 수정 및 슬라이더 영역 -->
+    <div class="game-section">
+        <label>📐 1단계: 손가락으로 터치해서 방 크기 정하기!</label>
+        
+        <div class="range-container">
+            <div class="range-label-box">
+                <span>방 가로 넓이 ↔️</span>
+                <span id="widthVal" style="color:#E76F51;">4.0미터</span>
+            </div>
+            <input type="range" id="widthRange" min="2.5" max="6" step="0.5" value="4">
+        </div>
+
+        <div class="range-container">
+            <div class="range-label-box">
+                <span>방 세로 깊이 ↕️</span>
+                <span id="heightVal" style="color:#E76F51;">4.0미터</span>
+            </div>
+            <input type="range" id="heightRange" min="2.5" max="6" step="0.5" value="4">
+        </div>
+    </div>
+
+    <!-- 2. 가구 개수 조절 선택지 -->
+    <div class="game-section">
+        <label>📦 2단계: 방에 배치할 가구의 개수 고르기!</label>
+        <select id="furnitureCountSelect">
+            <option value="minimal">🍃 미니멀 모드 (최소 필수 가구만 딱 깔끔하게!)</option>
+            <option value="normal" selected>🏡 노멀 모드 (알맞고 조화로운 가구 구성!)</option>
+            <option value="full">🎒 풀옵션 꽉꽉 모드 (소품과 장식까지 알차게 가득!)</option>
+        </select>
+    </div>
+
+    <!-- 3. 대폭 늘어난 테마 선택지 (총 10종!) -->
+    <div class="game-section">
+        <label>🎨 3단계: 내 방의 특별한 테마 선택하기!</label>
+        <select id="lifestyleSelect">
+            <option value="study">🎓 열공 스터디룸 테마 (학업 몰입도 업!)</option>
+            <option value="gamer">🎮 프로 게이머 아지트 테마 (화려한 PC방 느낌!)</option>
+            <option value="creator">🎥 1인 인플루언서 스튜디오 테마 (방송장비 세팅!)</option>
+            <option value="homecafe">☕ 힐링 가득 홈카페 테마 (인스타 감성 뿜뿜!)</option>
+            <option value="fitness">🏋️ 파워 홈트레이닝 헬스룸 테마 (오운완 가능!)</option>
+            <option value="butler">🐱 집사&반려동물 공존형 테마 (캣타워 필수 배치!)</option>
+            <option value="fashion">👗 패션 피플 드레스룸 테마 (행거 중심 배치!)</option>
+            <option value="movie">🍿 방구석 시네마 룸 테마 (대형 소파와 스크린!)</option>
+            <option value="green">🌿 싱그러운 플랜테리어 테마 (식물 정원 힐링룸!)</option>
+            <option value="music">🎸 레트로 음악 작업실 테마 (악기와 오디오 컴포넌트!)</option>
+        </select>
+    </div>
+
+    <!-- UI 개선: 버튼을 위로 배치해 도면이 튀어나와도 버튼을 가리지 않게 보호 -->
+    <button class="start-btn" onclick="runSpaceAI()">✨ 가구 자동 배치 마법 시작! ✨</button>
+
+    <!-- 도면 출력 화면 (380x380 크기로 아담하게 조정하여 가림 현상 완벽 방지) -->
+    <canvas id="roomCanvas" width="380" height="380"></canvas>
+
+    <!-- AI 게임 분석 리포트 -->
+    <div id="report" class="result-panel">
+        <strong>📝 AI 디자이너의 가구 배치 퀘스트 완료!</strong>
+        <p id="aiAdvice"></p>
+        <div class="game-stats">
+            <div class="stat-card">
+                <div class="stat-title">⭐ 방꾸미기 조화율</div>
+                <div class="stat-val" id="scoreVal">98점</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">🛡️ 가구 충돌 위험</div>
+                <div class="stat-val" style="color: #EF4444;">0% (안전)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 손가락으로 조절할 때 숫자가 실시간으로 매끄럽게 변하는 로직
+    var wRange = document.getElementById('widthRange');
+    var hRange = document.getElementById('heightRange');
+    
+    wRange.addEventListener('input', function() {
+        document.getElementById('widthVal').innerText = parseFloat(wRange.value).toFixed(1) + '미터';
+    });
+    hRange.addEventListener('input', function() {
+        document.getElementById('heightVal').innerText = parseFloat(hRange.value).toFixed(1) + '미터';
+    });
+
+    // 귀여운 파스텔톤 가구를 도면에 그려주는 헬퍼 함수
+    function drawFurniture(ctx, x, y, w, h, color, label) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 6);
+        ctx.fill();
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        
+        ctx.fillStyle = (color === "#CBD5E1" || color === "#FEF08A" || color === "#A7F3D0") ? "#4A3E3D" : "#FFFFFF"; 
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, x + (w / 2), y + (h / 2));
+    }
+
+    function runSpaceAI() {
+        var canvas = document.getElementById('roomCanvas');
+        var ctx = canvas.getContext('2d');
+        var lifestyle = document.getElementById('lifestyleSelect').value;
+        var countMode = document.getElementById('furnitureCountSelect').value;
+        
+        // 캔버스 크기에 딱 맞춘 스케일 조정 (1m = 55픽셀)
+        var scale = 55; 
+        var roomW = wRange.value * scale;
+        var roomH = hRange.value * scale;
+
+        var startX = (canvas.width - roomW) / 2;
+        var startY = (canvas.height - roomH) / 2;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#F8F9FA";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // 방 내부 바닥
+        ctx.fillStyle = "#FFF7ED";
+        ctx.fillRect(startX, startY, roomW, roomH);
+        
+        // 테두리 벽체
+        ctx.strokeStyle = "#4A3E3D";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(startX, startY, roomW, roomH);
+
+        var advice = "";
+        var score = 95; 
+
+        var wPct = roomW;
+        var hPct = roomH;
+
+        if (wRange.value * hRange.value < 10 && countMode === "full") {
+            score = 84; 
+        } else if (countMode === "normal") {
+            score = 97;
+        } else {
+            score = 99; 
+        }
+
+        // --- 10가지 라이프스타일 테마 분기 알고리즘 ---
+        if (lifestyle === "study") {
+            drawFurniture(ctx, startX + 10, startY + hPct - (hPct*0.38) - 10, wPct*0.3, hPct*0.38, "#E76F51", "🛏️ 침대");
+            drawFurniture(ctx, startX + wPct - (wPct*0.35) - 10, startY + 10, wPct*0.35, hPct*0.25, "#2A9D8F", "✍️ 공부책상");
+            if (countMode === "normal" || countMode === "full") { drawFurniture(ctx, startX + 10, startY + 10, wPct*0.25, hPct*0.2, "#F4A261", "📚 책장"); }
+            if (countMode === "full") {
+                drawFurniture(ctx, startX + wPct - (wPct*0.15) - 10, startY + hPct - (hPct*0.25) - 10, wPct*0.15, hPct*0.25, "#E9C46A", "👔 옷장");
+                drawFurniture(ctx, startX + wPct - (wPct*0.25) - 20, startY + 12 + hPct*0.25, wPct*0.12, wPct*0.12, "#4A3E3D", "🪑 의자");
+            }
+            advice = "🎓 **열공 스터디룸 완료:** 침대와 책상의 완벽한 대각 분리로 학업 몰입도를 극대화했습니다. 딴짓 방지용 최적의 동선 설계입니다!";
+        } 
+        else if (lifestyle === "gamer") {
+            drawFurniture(ctx, startX + 10, startY + 10, wPct*0.3, hPct*0.42, "#264653", "🛏️ 침대");
+            drawFurniture(ctx, startX + wPct - (wPct*0.5) - 10, startY + 10, wPct*0.5, hPct*0.24, "#E76F51", "🎮 데스크");
+            if (countMode === "normal" || countMode === "full") { drawFurniture(ctx, startX + 10, startY + hPct - (hPct*0.22) - 10, wPct*0.25, hPct*0.22, "#2A9D8F", "🖥️ 본체랙"); }
+            if (countMode === "full") {
+                drawFurniture(ctx, startX + wPct - (wPct*0.22) - 10, startY + hPct - (hPct*0.3) - 10, wPct*0.22, hPct*0.3, "#F4A261", "🕹️ 장식장");
+                drawFurniture(ctx, startX + wPct - (wPct*0.3) - 10, startY + 20 + hPct*0.24, wPct*0.13, wPct*0.13, "#E9C46A", "🪑 체어");
+            }
+            advice = "🎮 **게이머 아지트 완료:** 와이드 게이밍 기어 배치를 위한 특화 벽면 레이아웃입니다. 의자의 회전 반경까지 안전하게 확보되었습니다.";
+        }
+        else if (lifestyle === "creator") {
+            drawFurniture(ctx, startX + 10, startY + 10, wPct*0.25, hPct*0.4, "#2A9D8F", "🛏️ 침대");
+            drawFurniture(ctx, startX + wPct - (wPct*0.45) - 10, startY + 10, wPct*0.45, hPct*0.25, "#E76F51", "🎙️ 방송책상");
+            if (countMode === "normal" || countMode === "full") { drawFurniture(ctx, startX + 10, startY + hPct - (hPct*0.12) - 15, wPct*0.55, hPct*0.1, "#F4A261", "🟢 크로마키"); }
+            if (countMode === "full") {
+                drawFurniture(ctx, startX + wPct - (wPct*0.2) - 10, startY + hPct - (hPct*0.2) - 10, wPct*0.2, hPct*0.2, "#E9C46A", "💡 촬영조명");
+            }
+            advice = "🎥 **인플루언서 스튜디오 완료:** 화각 안에 개인 프라이버시(침대)가 노출되지 않도록 영리하게 가구를 뒤집어 세팅했습니다.";
+        }
+        else if (lifestyle === "homecafe") {
+            drawFurniture(ctx, startX + 10, startY + 10, wPct*0.25, hPct*0.35, "#E9C46A", "🛌 미니침대");
+            drawFurniture(ctx, startX + wPct - (wPct*0.52) - 10, startY + hPct - (hPct*0.22) - 15, wPct*0.52, hPct*0.22, "#F4A261", "🛋️ 패브릭소파");
+            if (countMode === "normal" || countMode === "full") { drawFurniture(ctx, startX + wPct - (wPct*0.28) - 10, startY + 10, wPct*0.28, hPct*0.3, "#2A9D8F", "☕ 커피바"); }
+            if (countMode === "full") { drawFurniture(ctx, startX + wPct - (wPct*0.4) - 25, startY + hPct - (hPct*0.38) - 20, wPct*0.32, hPct*0.12, "#E76F51", "🪵 테이블"); }
+            advice = "☕ **감성 홈카페 완료:** 창가 소파존과 미니 커피 머신바를 일자형 동선으로 배치하여 매력적인 손님 맞이용 인테리어를 완성했습니다.";
+        }
+        else if (lifestyle === "fitness") {
+            drawFurniture(ctx, startX + 10, startY + 10, wPct*0.25, hPct*0.32, "#264653", "🛌 접이식베드");
+            ctx.fillStyle = "#38BDF8"; ctx.fillRect(startX + wPct - 12, startY + 20, 6, hPct*0.6); // 전신거울
+            if (countMode === "normal" || countMode === "full") { drawFurniture(ctx, startX + wPct - (wPct*0.42) - 15, startY + 30, wPct*0.38, hPct*0.4, "#2A9D8F", "🧘 홈트매트"); }
+            if (countMode === "full") { drawFurniture(ctx, startX + 10, startY + hPct - (hPct*0.24) - 10, wPct*0.4, hPct*0.24, "#E76F51", "🏃 런닝머신"); }
+            advice = "🏋️ **파워 헬스룸 완료:** 전신 거울 앞 스페이스를 완전한 공터(여백)로 확보하여 격렬한 덤벨 동작이나 요가 시 간섭을 차단했습니다.";
+        }
+        else if (lifestyle === "butler") {
+            drawFurniture(ctx, startX + 10, startY + 10, wPct*0.3, hPct*0.38, "#475569", "🛌 집사침대");
+            drawFurniture(ctx, startX + wPct - (wPct*0.25) - 10, startY + 10, wPct*0.25, hPct*0.25, "#EA580C", "🐱 캣타워");
+            if (countMode === "normal" || countMode === "full") { drawFurniture(ctx, startX + wPct - (wPct*0.25) - 10, startY + hPct - (hPct*0.2) - 10, wPct*0.25, hPct*0.2, "#B45309", "🧺 펫화장실"); }
+            if (countMode === "full") { drawFurniture(ctx, startX + 10, startY + hPct - (hPct*0.25) - 10, wPct*0.32, hPct*0.23, "#2563EB", "✍️ 집사책상"); }
+            advice = "🐱 **반려동물 공존형 완료:** 고양이가 좋아하는 채광 구역에 캣타워를 올리고, 냄새에 민감한 배변 구역을 침대와 가장 멀리 이격시켰습니다.";
+        }
+        else if (lifestyle === "fashion") {
+            drawFurniture(ctx, startX + (wPct/2) - (wPct*0.15), startY + 10, wPct*0.3, hPct*0.32, "#334155", "🛏️ 침대");
+            drawFurniture(ctx, startX + 10, startY + 10, wPct*0.16, hPct*0.85, "#DB2777", "👗 행거 A");
+            if (countMode === "normal" || countMode === "full") { drawFurniture(ctx, startX + wPct - (wPct*0.16) - 10, startY + 10, wPct*0.16, hPct*0.85, "#DB2777", "👔 행거 B"); }
+            if (countMode === "full") { drawFurniture(ctx, startX + (wPct/2) - (wPct*0.2), startY + hPct - (hPct*0.15) - 10, wPct*0.4, hPct*0.15, "#BE185D", "🪞 거울/아일랜드장"); }
+            advice = "👗 **드레스룸 메인 완료:** 양쪽 벽면 전체를 수납용 시스템 헹거로 빌트인하여 의류 수납 효율을 일반 가구의 2배로 업그레이드했습니다.";
+        }
+        else if (lifestyle === "movie") {
+            drawFurniture(ctx, startX + 10, startY + 10, wPct*0.25, hPct*0.35, "#94A3B8", "🛏️ 침대");
+            drawFurniture(ctx, startX + (wPct/2) - (wPct*0.3), startY + hPct - (hPct*0.22) - 10, wPct*0.6, hPct*0.22, "#1E3A8A", "🛋️ 영화용 소파");
+            if (countMode === "normal" || countMode === "full") { drawFurniture(ctx, startX + (wPct/2) - (wPct*0.35), startY + 10, wPct*0.7, hPct*0.06, "#0F172A", "🎬 빔프로젝터 스크린"); }
+            if (countMode === "full") { drawFurniture(ctx, startX + 10, startY + hPct - (hPct*0.2) - 10, wPct*0.15, hPct*0.2, "#EA580C", "🍿 팝콘바"); }
+            advice = "🍿 **방구석 시네마 완료:** 벽면 전체를 스크린 투사 영역으로 설계하고 마주 보는 대형 안락소파의 시야각 수평 거리를 이상적으로 계산했습니다.";
+        }
+        else if (lifestyle === "green") {
+            drawFurniture(ctx, startX + 10, startY + 10, wPct*0.3, hPct*0.4, "#475569", "🛏️ 침대");
+            drawFurniture(ctx, startX + wPct - (wPct*0.25) - 10, startY + 10, wPct*0.25, hPct*0.25, "#059669", "🪴 식물 선반 A");
+            if (countMode === "normal" || countMode === "full") { drawFurniture(ctx, startX + 10, startY + hPct - (hPct*0.25) - 10, wPct*0.25, hPct*0.25, "#059669", "🪴 식물 선반 B"); }
+            if (countMode === "full") { drawFurniture(ctx, startX + wPct - (wPct*0.35) - 10, startY + hPct - (hPct*0.25) - 10, wPct*0.35, hPct*0.25, "#D97706", "🪑 원목 티테이블"); }
+            advice = "🌿 **식물원 플랜테리어 완료:** 광합성을 위한 창가 최적 자리에 다단 식물 선반들을 레이어링하고, 초록 뷰를 관람하는 힐링 체어존을 더했습니다.";
+        }
+        else { // music
+            drawFurniture(ctx, startX + 10, startY + 10, wPct*0.28, hPct*0.4, "#334155", "🛏️ 침대");
+            drawFurniture(ctx, startX + wPct - (wPct*0.45) - 10, startY + 10, wPct*0.45, hPct*0.26, "#7C3AED", "🎹 미디 작곡데스크");
+            if (countMode === "normal" || countMode === "full") { drawFurniture(ctx, startX + 10, startY + hPct - (hPct*0.22) - 10, wPct*0.25, hPct*0.22, "#A855F7", "🎸 스탠드/앰프"); }
+            if (countMode === "full") { drawFurniture(ctx, startX + wPct - (wPct*0.3) - 10, startY + hPct - (hPct*0.3) - 10, wPct*0.3, hPct*0.3, "#F59E0B", "📻 LP 수납장"); }
+            advice = "🎸 **레트로 음악 작업실 완료:** 완벽한 스피커 정삼각형 청취 각도(Sweet Spot) 공간을 데스크 중심으로 설계하고 악기 거치용 안전 마진을 마련했습니다.";
+        }
+
+        // 결과 창 팝업 애니메이션 활성화
+        document.getElementById('report').style.display = "block";
+        document.getElementById('scoreVal').innerText = score + "점";
+        document.getElementById('aiAdvice').innerHTML = advice;
+    }
+</script>
+
+</body>
+</html>
